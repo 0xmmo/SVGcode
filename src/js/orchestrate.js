@@ -27,6 +27,8 @@ import { convertToMonochromeSVG } from './monochrome.js';
 import { convertToColorSVG, intervalID } from './color.js';
 import { showToast, MONOCHROME, COLOR } from './ui.js';
 import { i18n } from './i18n.js';
+import { reportToParent, palette } from './embed.js';
+import { convertToPaletteSVG } from './palette.js';
 
 import spinnerSVG from '/spinner.svg?raw';
 
@@ -67,7 +69,14 @@ const startProcessing = async () => {
   const imageData = supportsOffscreenCanvas
     ? await preProcessInputImage()
     : preProcessMainCanvas();
-  if (colorRadio.checked) {
+  if (palette.length) {
+    // Embedded by unstock.ai for an image with known colors.
+    const svg = await convertToPaletteSVG(imageData, palette);
+    if (transform) {
+      svgOutput.setAttribute('transform', transform);
+    }
+    displayResult(svg, COLOR);
+  } else if (colorRadio.checked) {
     const svg = await convertToColorSVG(imageData);
     if (transform) {
       svgOutput.setAttribute('transform', transform);
@@ -80,6 +89,7 @@ const startProcessing = async () => {
     }
     displayResult(svg, MONOCHROME);
   }
+  reportToParent();
 };
 
 export { startProcessing };

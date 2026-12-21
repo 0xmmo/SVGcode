@@ -55,6 +55,7 @@ import {
 import { resetPanAndZoom } from './panzoom.js';
 import { debounce, IS_MAC } from './util.js';
 import { startProcessing } from './orchestrate.js';
+import { reportFailure } from './embed.js';
 import { i18n } from './i18n.js';
 import { FILE_HANDLE } from './filesystem.js';
 import { get, set, del } from 'idb-keyval';
@@ -475,9 +476,18 @@ const initUI = async () => {
   }
 
   if (searchParams.has('src')) {
-    const src = searchParams.get('src');
-    const srcUrl = `https://legacy-generations.unstock.ai/${src}.png`;
-    inputImage.setAttribute('src', srcUrl);
+    // Images made since 2026-11-26 live on generations.unstock.ai; older ones on
+    // the legacy host. Try the current host first and fall back once.
+    const src = encodeURIComponent(searchParams.get('src'));
+    const legacyUrl = `https://legacy-generations.unstock.ai/${src}.png`;
+    inputImage.addEventListener('error', () => {
+      if (inputImage.getAttribute('src') !== legacyUrl) {
+        inputImage.setAttribute('src', legacyUrl);
+      } else {
+        reportFailure();
+      }
+    });
+    inputImage.setAttribute('src', `https://generations.unstock.ai/${src}.png`);
   }
 
   try {
