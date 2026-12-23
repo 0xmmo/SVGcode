@@ -33,6 +33,7 @@ import {
   svgOutput,
 } from './domrefs.js';
 import canvasSize from 'canvas-size';
+import { palette } from './embed.js';
 
 let preProcessInputImage;
 let preProcessMainCanvas;
@@ -92,7 +93,7 @@ if (supportsOffscreenCanvas) {
         preProcessWorker.postMessage(
           {
             inputImageBitmap,
-            posterize: posterizeCheckbox.checked,
+            posterize: posterizes(),
             rgba: {
               r: getRange(filterInputs[COLORS.red]),
               g: getRange(filterInputs[COLORS.green]),
@@ -142,6 +143,9 @@ if (supportsOffscreenCanvas) {
       canvasMain.width,
       canvasMain.height,
     );
+    if (palette.length) {
+      return imgData; // see posterizes()
+    }
     const redSteps = filterInputs[COLORS.red].value;
     const greenSteps = filterInputs[COLORS.green].value;
     const blueSteps = filterInputs[COLORS.blue].value;
@@ -172,6 +176,11 @@ const getScaledDimensions = () => {
     height: Math.ceil(dpr * inputImage.naturalHeight * scaleFactor),
   };
 };
+
+// With a known palette every pixel goes to its nearest color (palette.js).
+// Posterizing first would turn almost-white pixels gray, and those land on a
+// light palette color as speckles.
+const posterizes = () => posterizeCheckbox.checked && !palette.length;
 
 const getRange = (input) => {
   const value = Number(input.value);
@@ -223,7 +232,7 @@ const getCSSFilters = () => {
 
 const getFilterString = () => {
   let filterString = `${
-    posterizeCheckbox.checked ? `url('${getPosterizeFilter()}#posterize') ` : ''
+    posterizes() ? `url('${getPosterizeFilter()}#posterize') ` : ''
   }`;
   filterString += getCSSFilters();
   return filterString.trim() || 'none';

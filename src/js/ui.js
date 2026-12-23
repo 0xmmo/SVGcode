@@ -55,7 +55,7 @@ import {
 import { resetPanAndZoom } from './panzoom.js';
 import { debounce, IS_MAC } from './util.js';
 import { startProcessing } from './orchestrate.js';
-import { reportFailure } from './embed.js';
+import { reportFailure, requestFile, embedded } from './embed.js';
 import { i18n } from './i18n.js';
 import { FILE_HANDLE } from './filesystem.js';
 import { get, set, del } from 'idb-keyval';
@@ -488,6 +488,15 @@ const initUI = async () => {
       }
     });
     inputImage.setAttribute('src', `https://generations.unstock.ai/${src}.png`);
+  }
+
+  if (embedded) {
+    // Never reopen the visitor's last file here: it would be traced instead of
+    // the image the embedding page asked for.
+    // The tracer reads its settings from the controls, so they must exist first.
+    await Promise.all(createControlsPromises);
+    requestFile();
+    return;
   }
 
   try {

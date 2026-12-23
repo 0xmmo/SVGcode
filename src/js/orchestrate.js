@@ -27,7 +27,7 @@ import { convertToMonochromeSVG } from './monochrome.js';
 import { convertToColorSVG, intervalID } from './color.js';
 import { showToast, MONOCHROME, COLOR } from './ui.js';
 import { i18n } from './i18n.js';
-import { reportToParent, palette } from './embed.js';
+import { reportToParent, palette, awaitsFile } from './embed.js';
 import { convertToPaletteSVG } from './palette.js';
 
 import spinnerSVG from '/spinner.svg?raw';
@@ -76,7 +76,7 @@ const startProcessing = async () => {
       svgOutput.setAttribute('transform', transform);
     }
     displayResult(svg, COLOR);
-  } else if (colorRadio.checked) {
+  } else if (colorRadio.checked && !awaitsFile) {
     const svg = await convertToColorSVG(imageData);
     if (transform) {
       svgOutput.setAttribute('transform', transform);
